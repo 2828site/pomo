@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Pomo
+Comment=Focus timer with short and long breaks
+Comment[ar]=مؤقّت تركيز مع استراحات قصيرة وطويلة
+Comment[da]=Fokustimer med korte og lange pauser
+Comment[de]=Fokustimer mit kurzen und langen Pausen
+Comment[es]=Temporizador de enfoque con descansos cortos y largos
+Comment[fr]=Minuteur de concentration avec pauses courtes et longues
+Comment[pt_BR]=Temporizador de foco com pausas curtas e longas
+Comment[zh_CN]=带短休息和长休息的专注计时器
+Comment[zh_TW]=附短休息與長休息的專注計時器
+Exec=pomo
+Icon=pomo
+Terminal=false
+Categories=Utility;
+StartupWMClass=pomo
