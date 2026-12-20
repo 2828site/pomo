@@ -566,6 +566,8 @@ private slots:
         QVERIFY(time && phase && status && cycle);
         QCOMPARE(time->property("text").toString(), QString("25:00"));
         QCOMPARE(phase->property("text").toString(), QString("Focus"));
+        QVERIFY(!phase->property("font").value<QFont>().bold());
+        QCOMPARE(time->property("font").value<QFont>().pixelSize(), 84);
         QCOMPARE(status->property("text").toString(), QString("Ready"));
         QCOMPARE(cycle->property("text").toString(), QString("0 of 4 done"));
 

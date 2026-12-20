@@ -6,10 +6,10 @@ import QtQuick.Shapes
 
 ApplicationWindow {
     id: win
-    width: 520
-    height: 680
-    minimumWidth: 380
-    minimumHeight: 540
+    width: 560
+    height: 720
+    minimumWidth: 560
+    minimumHeight: 620
     visible: true
     title: "Pomo"
     color: theme.background
@@ -54,26 +54,25 @@ ApplicationWindow {
 
         ColumnLayout {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 48, 420)
-            spacing: 26
+            width: Math.min(parent.width - 48, 520)
+            spacing: 28
 
             Label {
                 objectName: "phaseLabel"
                 Layout.alignment: Qt.AlignHCenter
                 text: win.phaseTitle
                 color: win.phaseColor
-                font.pixelSize: 22
-                font.bold: true
+                font.pixelSize: 30
             }
 
             Item {
                 id: ring
                 objectName: "ring"
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 300
-                Layout.preferredHeight: 300
+                Layout.preferredWidth: 320
+                Layout.preferredHeight: 320
 
-                readonly property real stroke: 16
+                readonly property real stroke: 18
                 readonly property real radius: Math.min(width, height) / 2 - stroke / 2
                 readonly property real sweep: Math.min(359.9, Math.max(0, backend.progress * 360))
 
@@ -115,7 +114,7 @@ ApplicationWindow {
                         Layout.alignment: Qt.AlignHCenter
                         // The language is read so the binding re-renders on a switch.
                         text: translator.language ? win.formatTime(backend.remainingSeconds) : ""
-                        font.pixelSize: 68
+                        font.pixelSize: 84
                         font.bold: true
                         color: theme.foreground
                     }
@@ -126,7 +125,7 @@ ApplicationWindow {
                         text: backend.running ? qsTr("Running")
                               : backend.progress > 0 ? qsTr("Paused")
                                                      : qsTr("Ready")
-                        font.pixelSize: 14
+                        font.pixelSize: 18
                         color: theme.colors.muted || theme.foreground
                     }
                 }
@@ -148,9 +147,10 @@ ApplicationWindow {
                 Button {
                     id: toggleButton
                     objectName: "toggleButton"
-                    Layout.preferredWidth: 132
-                    Layout.preferredHeight: 44
+                    Layout.preferredWidth: 156
+                    Layout.preferredHeight: 52
                     text: backend.running ? qsTr("Pause") : qsTr("Start")
+                    font.pixelSize: 18
                     highlighted: true
                     // Material.roundedScale isn't inherited, and takes a binding,
                     // not a literal number.
@@ -170,8 +170,9 @@ ApplicationWindow {
 
                 Button {
                     objectName: "skipButton"
-                    Layout.preferredHeight: 44
+                    Layout.preferredHeight: 52
                     text: qsTr("Skip")
+                    font.pixelSize: 18
                     flat: true
                     Material.roundedScale: theme.radius
                     focusPolicy: Qt.NoFocus
@@ -180,8 +181,9 @@ ApplicationWindow {
 
                 Button {
                     objectName: "resetButton"
-                    Layout.preferredHeight: 44
+                    Layout.preferredHeight: 52
                     text: qsTr("Reset")
+                    font.pixelSize: 18
                     flat: true
                     Material.roundedScale: theme.radius
                     focusPolicy: Qt.NoFocus
@@ -195,15 +197,15 @@ ApplicationWindow {
 
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: 10
+                    spacing: 12
 
                     Repeater {
                         model: backend.cycleLength
                         delegate: Rectangle {
                             required property int index
-                            width: 10
-                            height: 10
-                            radius: 5
+                            width: 12
+                            height: 12
+                            radius: 6
                             color: index < backend.completed ? theme.accent : "transparent"
                             border.width: index < backend.completed ? 0 : 1
                             border.color: theme.colors.muted || theme.foreground
@@ -219,7 +221,7 @@ ApplicationWindow {
                             .arg(backend.completed.toLocaleString(Qt.locale(), 'd', 0))
                             .arg(backend.cycleLength.toLocaleString(Qt.locale(), 'd', 0))
                           : ""
-                    font.pixelSize: 13
+                    font.pixelSize: 16
                     color: theme.colors.muted || theme.foreground
                 }
             }
@@ -231,7 +233,7 @@ ApplicationWindow {
                 visible: backend.notificationProblem !== ""
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                font.pixelSize: 13
+                font.pixelSize: 16
                 color: theme.colors.red || theme.foreground
                 text: backend.notificationProblem === "missing"
                       ? qsTr("Desktop notifications are unavailable: notify-send was not found.")
@@ -246,7 +248,7 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         modal: true
         focus: true
-        padding: 24
+        padding: 28
         background: Rectangle {
             color: theme.background
             border.color: theme.colors.selection
@@ -254,7 +256,7 @@ ApplicationWindow {
         }
 
         ColumnLayout {
-            spacing: 12
+            spacing: 14
             // A popup is not an Item and doesn't inherit the window's
             // mirroring, so its content opts in.
             LayoutMirroring.enabled: win.rightToLeft
@@ -263,7 +265,7 @@ ApplicationWindow {
             Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("Shortcuts")
-                font.pixelSize: 18
+                font.pixelSize: 24
                 font.bold: true
             }
 
@@ -280,12 +282,16 @@ ApplicationWindow {
                     spacing: 24
 
                     Label {
-                        Layout.preferredWidth: 72
+                        Layout.preferredWidth: 96
                         text: modelData.keys
                         color: theme.accent
+                        font.pixelSize: 18
                         font.bold: true
                     }
-                    Label { text: modelData.action }
+                    Label {
+                        text: modelData.action
+                        font.pixelSize: 18
+                    }
                 }
             }
         }
