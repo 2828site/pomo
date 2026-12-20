@@ -43,4 +43,4 @@ Desktop notifications use `notify-send`; if it is unavailable, the window says s
 
 ## License
 
-MIT
+Apache License 2.0. See [LICENSE](LICENSE).
