@@ -1,40 +1,52 @@
 # Pomo
 
-Pomo is a focus timer for the Omarchy desktop. It works in a 25-minute focus phase followed by a 5-minute short break, and a 15-minute long break comes after every four completed focus sessions. When a phase finishes, the timer pauses at the start of the next one and sends a desktop notification, so you decide when the break begins.
+Pomo is a standalone desktop focus timer for Omarchy, built with C++ and Qt Quick. It starts paused at a 25-minute focus phase, follows it with a 5-minute short break, and gives a 15-minute long break after every four completed focus sessions. When a phase finishes, Pomo pauses at the start of the next one and sends a desktop notification, so you choose when to continue.
 
 ![Pomo running a focus session](docs/screenshot.png)
 
-## Features
+## How the timer works
 
-- **A simple rhythm.** Run one cycle at a time with **Start / Pause**, **Skip**, and **Reset**; the four dots under the controls show progress through the current focus cycle.
-- **Native to Omarchy.** Pomo follows the active theme (light or dark, colors, and accent), Hyprland's window rounding, and Omarchy's language setting as they change, without a restart. Right-to-left languages mirror the window.
-- **Keyboard first.** Everything is reachable from the keyboard, and `?` shows the shortcuts in the window.
-- **Visible notifications.** Desktop notifications are sent through `notify-send`. If `notify-send` is missing or fails, the window says so instead of failing silently.
+- **Phases.** Focus is 25 minutes, a short break is 5 minutes, and a long break is 15 minutes. The cycle length is four completed focus sessions. Finishing a focus session advances to a short break, or to a long break on the fourth completion. Finishing any break returns to focus; finishing the long break also resets the completed-session count.
+- **Starting and pausing.** `Space`, the **Start / Pause** button, or clicking the dial starts and pauses the timer. Pausing keeps the time already elapsed; the next phase always waits paused at its full duration.
+- **Skipping.** `S` moves on without sending a notification. Skipping a focus session does not count it as completed (it goes to a short break); skipping a break returns to focus, and skipping a long break also resets the cycle count.
+- **Resetting.** `R` returns the current phase to its full duration and stops the timer.
+- **Progress display.** A ring fills as the current phase elapses: accent color for focus, green for a short break, and blue for a long break. Inside it are the countdown and a status label (`Ready`, `Running`, or `Paused`). Four dots under the controls fill for completed focus sessions, with a localized `1 of 4 done`-style count beneath them.
+- **Notifications.** When a phase completes naturally, Pomo runs `notify-send` with the app name `Pomo` and icon `pomo`. Focus completion announces `Focus session complete` with `Time for a short break.` or `Time for a long break.`; a break completion announces `Break complete` with `Time to focus.` If `notify-send` is not found, the window says so from startup. If a notification fails, the window reports it and clears the message after a later notification succeeds.
 
 ## Keyboard
 
 | Key | Action |
 | --- | --- |
-| `Space` | Start or pause the timer (or click the dial) |
+| `Space` | Start or pause the timer |
 | `S` | Skip to the next phase |
 | `R` | Reset the current phase |
 | `?` | Show or hide the shortcuts |
-| `Q` | Quit |
+| `Q` | Quit Pomo |
 
-The **Start / Pause** button does the same as `Space`, and **Skip** and **Reset** sit beside it. Hovering the dial shows a pointer and clicking it starts or pauses the timer too.
+The **Skip** and **Reset** buttons sit beside **Start / Pause**. Clicking the dial also starts or pauses the timer.
 
-Skipping from focus goes straight to a short break without counting the focus session; skipping a break returns to focus. The cycle's completed focus count resets when a long break ends or is skipped.
+## Omarchy integration
+
+- **Theme.** Pomo watches Omarchy's active theme colors (`~/.local/state/omarchy/current/theme/colors.toml`) and switches light/dark Material styling, background, foreground, accent, and supporting colors live. It accepts older theme color names, detects light themes from the theme mode or background luminance, and falls back to a dark Omarchy-style palette outside Omarchy.
+- **Window rounding.** Corner radius follows Hyprland's `decoration:rounding`, queried with `hyprctl` and refreshed when Hyprland reloads its configuration. Without Hyprland the corners are sharp. Button caption color is chosen black or white for contrast against the accent.
+- **Language.** Pomo watches `~/.config/omarchy/language` and changes language without restarting. It uses Omarchy's locale registry when available, or Qt's locale otherwise, so numbers and right-to-left layout follow the selected language. Missing translations fall back through the base language to English.
+- **Notifications.** Desktop notifications depend on `notify-send` being present on `PATH`.
 
 ## Build and test
 
-Pomo is C++ and Qt Quick, built with CMake. It needs Qt 6 (Core, Gui, Network, Qml, Quick, QuickControls2, DBus, and Test), CMake 3.21 or newer, and a C++17 compiler; on Omarchy these are already installed.
+Pomo needs CMake 3.21 or newer, a C++17 compiler, and Qt 6 with the Core, Gui, Network, Qml, Quick, QuickControls2, DBus, and Test modules. On Omarchy these are already provided; the package's dependency list lives in `omarchy-pkgs`.
 
 ```bash
-bin/build
-bin/test
+bin/build          # configures Release and builds build/pomo
+./build/pomo       # run from the build tree
+
+bin/test           # builds, then runs the tests offscreen
+bin/test -V        # pass ctest arguments through, e.g. verbose output
 ```
 
-`bin/build` creates `build/pomo`. `bin/test` builds the app and runs the offscreen test suite: the timer's phases and cycle, notifications, the theme and language watchers, the translation catalogs, and the real QML window answering the keyboard.
+The offscreen test suite covers the timer phases, cycle, skipping, resetting, and notifications (using a fake notifier); theme parsing, fallback, and Hyprland rounding updates; language loading, fallbacks, and plural forms; translation catalog completeness; and the real QML window responding to keyboard shortcuts.
+
+CI runs the build and tests in an Arch Linux container on pushes to `main`/`master` and on pull requests.
 
 ## Install
 
@@ -42,11 +54,18 @@ bin/test
 cmake --install build --prefix ~/.local
 ```
 
-This installs the `pomo` binary, its desktop entry, its icon, and its license for the current user, so it appears in the app launcher (`Super + Space`).
+This installs:
+
+- the `pomo` binary
+- a `pomo.desktop` entry with localized comments, so Pomo appears in the app launcher
+- `pomo.svg` under the hicolor scalable icon theme
+- the license under `share/licenses/pomo`
+
+The application sets its desktop file name to `pomo`, so the compositor and launcher associate the window with the installed icon and entry. A compiled-in copy of the icon is used when running from the build tree and needs Qt's SVG icon engine.
 
 ## Translations
 
-English, Arabic, Danish, German, Spanish, French, Brazilian Portuguese, Simplified Chinese, and Traditional Chinese ship in `src/i18n/`, each as a flat JSON catalog keyed by the English source text. The app follows Omarchy's language setting live and falls back to English for any missing string. Counts and the cycle text use the language's plural rules, and numbers use Omarchy's locale for that language.
+Catalogs in `src/i18n/` are compiled into the binary as flat JSON keyed by the English source text, with plural forms stored by CLDR category. Pomo ships English, Arabic, Danish, German, Spanish, French, Brazilian Portuguese, Simplified Chinese, and Traditional Chinese.
 
 ## License
 
